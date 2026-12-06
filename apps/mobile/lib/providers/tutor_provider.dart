@@ -14,18 +14,22 @@ class TutorProvider with ChangeNotifier {
       id: "seed-greeting",
       role: MessageRole.ai,
       text:
-          "Hello! I'm your **EduAI Tutor**. I can analyze the page you're reading, explain tricky concepts, quiz you, or create flashcards. Tap **Read Page** or ask me anything!",
+          "Hello! I'm your **EduAI Tutor**. I can analyze the page you're reading, explain tricky concepts, quiz you, or create flashcards.\n\nNo backend connected? **Demo Mode** activates automatically so you can try everything right away!",
     ),
   ];
 
   bool _isThinking = false;
   String? _pendingToolAction;
+  bool _lastResponseWasDemo = false;
+  String? _lastDemoReason;
 
   TutorProvider(this._aiService);
 
   List<ChatMessage> get messages => List.unmodifiable(_messages);
   bool get isThinking => _isThinking;
   String? get pendingToolAction => _pendingToolAction;
+  bool get lastResponseWasDemo => _lastResponseWasDemo;
+  String? get lastDemoReason => _lastDemoReason;
 
   Future<void> sendMessage({
     required String text,
@@ -45,17 +49,20 @@ class TutorProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final responseText = await _aiService.sendMessage(
+      final result = await _aiService.sendMessageWithStatus(
         history: _messages,
         prompt: userMessage.text,
         settings: settings,
         pageContext: pageContext,
       );
 
+      _lastResponseWasDemo = result.isDemo;
+      _lastDemoReason = result.demoReason;
+
       final aiMessage = ChatMessage(
         id: _uuid.v4(),
         role: MessageRole.ai,
-        text: responseText,
+        text: result.text,
       );
       _messages.add(aiMessage);
     } catch (e) {
@@ -127,6 +134,8 @@ class TutorProvider with ChangeNotifier {
 
   void clearChat() {
     _messages.clear();
+    _lastResponseWasDemo = false;
+    _lastDemoReason = null;
     _messages.add(
       ChatMessage(
         id: _uuid.v4(),

@@ -6,6 +6,7 @@ import '../models/tab_session.dart';
 import '../models/history_entry.dart';
 import '../models/bookmark_entry.dart';
 import '../core/constants/app_constants.dart';
+import '../core/constants/demo_content.dart';
 import '../core/utils/text_helpers.dart';
 import '../services/storage_service.dart';
 
@@ -82,6 +83,9 @@ class BrowserProvider with ChangeNotifier {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (url) {
+            if (DemoContent.findByUrl(tab.url) != null && url == 'about:blank') {
+              return;
+            }
             tab.url = url;
             tab.status = TabStatus.loading;
             tab.loadingProgress = 20;
@@ -92,6 +96,15 @@ class BrowserProvider with ChangeNotifier {
             notifyListeners();
           },
           onPageFinished: (url) async {
+            final demoPage = DemoContent.findByUrl(tab.url);
+            if (demoPage != null) {
+              tab.title = demoPage.title;
+              tab.loadingProgress = 100;
+              tab.status = TabStatus.live;
+              notifyListeners();
+              return;
+            }
+
             tab.url = url;
             tab.loadingProgress = 100;
             tab.status = TabStatus.live;
@@ -116,13 +129,23 @@ class BrowserProvider with ChangeNotifier {
             notifyListeners();
           },
           onWebResourceError: (error) {
+            if (error.isForMainFrame == false) return;
+            if (DemoContent.findByUrl(tab.url) != null) return;
             tab.status = TabStatus.error;
+            tab.loadingProgress = 0;
             notifyListeners();
           },
         ),
       );
 
-    if (tab.url.isNotEmpty && tab.url != "about:blank") {
+    final demoPage = DemoContent.findByUrl(tab.url);
+    if (demoPage != null) {
+      tab.title = demoPage.title;
+      tab.peek = demoPage.summary;
+      tab.status = TabStatus.live;
+      tab.loadingProgress = 100;
+      controller.loadHtmlString(demoPage.toHtml());
+    } else if (tab.url.isNotEmpty && tab.url != "about:blank") {
       controller.loadRequest(Uri.parse(tab.url));
     }
     tab.controller = controller;
@@ -143,6 +166,7 @@ class BrowserProvider with ChangeNotifier {
       final tab = _tabs[0];
       tab.title = "New Tab";
       tab.url = "about:blank";
+      tab.peek = "Ready to explore";
       tab.status = TabStatus.idle;
       tab.controller?.loadRequest(Uri.parse("about:blank"));
       _isReaderMode = false;
@@ -168,12 +192,38 @@ class BrowserProvider with ChangeNotifier {
     }
   }
 
+  void openDemoPage(DemoPage page) {
+    final tab = activeTab;
+    if (tab == null) return;
+
+    tab.url = page.url;
+    tab.title = page.title;
+    tab.peek = page.summary;
+    tab.status = TabStatus.live;
+    tab.loadingProgress = 100;
+    _isReaderMode = false;
+
+    if (tab.controller == null) {
+      _setupController(tab);
+    }
+    tab.controller?.loadHtmlString(page.toHtml());
+    addHistory(title: page.title, url: page.url);
+    _saveTabsState();
+    notifyListeners();
+  }
+
   void navigate(String input, {String defaultEngine = 'google'}) {
     final tab = activeTab;
     if (tab == null) return;
 
     String target = input.trim();
     if (target.isEmpty) return;
+
+    final demoPage = DemoContent.findByUrl(target);
+    if (demoPage != null) {
+      openDemoPage(demoPage);
+      return;
+    }
 
     final isUrl = target.contains('.') && !target.contains(' ') ||
         target.startsWith('http://') ||
@@ -194,6 +244,7 @@ class BrowserProvider with ChangeNotifier {
     tab.url = target;
     tab.title = TextHelpers.formatUrlLabel(target);
     tab.status = TabStatus.loading;
+    tab.loadingProgress = 15;
     _isReaderMode = false;
 
     if (tab.controller == null) {
@@ -218,12 +269,33 @@ class BrowserProvider with ChangeNotifier {
   }
 
   void reload() {
-    activeTab?.controller?.reload();
+    final tab = activeTab;
+    if (tab == null) return;
+    final demoPage = DemoContent.findByUrl(tab.url);
+    if (demoPage != null) {
+      openDemoPage(demoPage);
+      return;
+    }
+    tab.status = TabStatus.loading;
+    notifyListeners();
+    tab.controller?.reload();
   }
 
   Future<Map<String, String>?> extractPageContext() async {
     final tab = activeTab;
-    if (tab?.controller == null || tab!.isNewTab) return null;
+    if (tab == null || tab.isNewTab) return null;
+
+    final demoPage = DemoContent.findByUrl(tab.url);
+    if (demoPage != null) {
+      tab.status = TabStatus.synced;
+      tab.peek = demoPage.markdownContent.length > 160
+          ? "${demoPage.markdownContent.substring(0, 160)}..."
+          : demoPage.markdownContent;
+      notifyListeners();
+      return {'title': demoPage.title, 'content': demoPage.markdownContent};
+    }
+
+    if (tab.controller == null) return null;
 
     tab.status = TabStatus.synced;
     notifyListeners();

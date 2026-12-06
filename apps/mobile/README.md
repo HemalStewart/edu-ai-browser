@@ -12,7 +12,9 @@ An AI-powered educational web browser built with **Flutter**, bringing the intel
 - **In-App Web Rendering**: Full modern web navigation powered by `webview_flutter` with back/forward/refresh controls and loading progress indicators.
 - **Bookmarks & History**: Instant bookmarking with one tap, searchable browsing history, and easy deletion.
 
-### 🧠 2. AI Tutor & Multi-Model Chat
+### 🧠 2. AI Tutor, Multi-Model Chat & Demo Mode
+- **Automatic Demo Mode (No Backend Required)**: If no API key is configured, the device is offline, or the AI backend is unreachable, the app automatically switches to an intelligent local **Demo Mode** — producing structured summaries, explanations, 5-question quizzes, and flashcard decks without blocking the user. You can also toggle Demo Mode manually in **Settings & AI**.
+- **Offline Demo Study Lessons**: Built-in educational articles (`edu://demo/...`) let you test browsing, Reader Mode, Select-to-Explain, and AI Tools completely offline.
 - **Dual AI Engine**: Seamlessly switch between **Google Gemini** (`gemini-2.5-flash`) and **OpenAI** (`gpt-4o-mini`).
 - **Live Page Grounding ("Read Page")**: Extracts article headings, paragraphs, and active text selections directly from the DOM using in-engine JavaScript execution, injecting the live context into your conversations.
 - **Rich Markdown Formatting**: AI responses render with clear headings, lists, tables, and syntax-highlighted code blocks.

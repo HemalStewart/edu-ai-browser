@@ -9,6 +9,7 @@ import '../providers/settings_provider.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/interactive_flashcards_sheet.dart';
 import '../widgets/interactive_quiz_sheet.dart';
+import '../screens/settings_screen.dart';
 
 class AiTutorSheet extends StatefulWidget {
   const AiTutorSheet({super.key});
@@ -40,7 +41,7 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
     });
   }
 
-  void _sendMessage() {
+  Future<void> _sendMessage() async {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
 
@@ -52,13 +53,15 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
 
     Map<String, String>? contextMap;
     if (browser.activeTab != null && !browser.activeTab!.isNewTab) {
-      contextMap = {
-        'title': browser.activeTab!.title,
-        'content': browser.activeTab!.peek,
-      };
+      final extracted = await browser.extractPageContext();
+      contextMap = extracted ??
+          {
+            'title': browser.activeTab!.title,
+            'content': browser.activeTab!.peek,
+          };
     }
 
-    tutor.sendMessage(
+    await tutor.sendMessage(
       text: text,
       settings: settings,
       pageContext: contextMap,
@@ -73,9 +76,13 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
     final browser = context.watch<BrowserProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final providerLabel = settings.aiProvider == 'openai'
-        ? "OpenAI (GPT-4o Mini)"
-        : "Gemini (2.5 Flash)";
+    final isDemoMode = settings.isDemoActive || tutor.lastResponseWasDemo;
+
+    final providerLabel = settings.demoMode
+        ? "Demo Mode"
+        : (settings.aiProvider == 'openai'
+            ? "OpenAI (GPT-4o Mini)"
+            : "Gemini (2.5 Flash)");
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.90,
@@ -110,9 +117,11 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                     Container(
                       width: 10,
                       height: 10,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFF3B82F6),
+                        color: isDemoMode
+                            ? const Color(0xFFF59E0B)
+                            : const Color(0xFF3B82F6),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -127,17 +136,29 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                 ),
                 Row(
                   children: [
-                    // Provider toggle pill
+                    // Demo / Provider toggle pill
                     InkWell(
-                      onTap: () => settings.toggleAiProvider(),
+                      onTap: () {
+                        if (settings.demoMode) {
+                          settings.toggleDemoMode();
+                        } else {
+                          settings.toggleAiProvider();
+                        }
+                      },
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                          color: (isDemoMode
+                                  ? const Color(0xFFF59E0B)
+                                  : const Color(0xFF3B82F6))
+                              .withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
+                            color: (isDemoMode
+                                    ? const Color(0xFFF59E0B)
+                                    : const Color(0xFF3B82F6))
+                                .withValues(alpha: 0.35),
                           ),
                         ),
                         child: Row(
@@ -145,14 +166,22 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                           children: [
                             Text(
                               providerLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF3B82F6),
+                                color: isDemoMode
+                                    ? const Color(0xFFF59E0B)
+                                    : const Color(0xFF3B82F6),
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.sync_alt, size: 12, color: Color(0xFF3B82F6)),
+                            Icon(
+                              Icons.sync_alt,
+                              size: 12,
+                              color: isDemoMode
+                                  ? const Color(0xFFF59E0B)
+                                  : const Color(0xFF3B82F6),
+                            ),
                           ],
                         ),
                       ),
@@ -172,6 +201,56 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
               ],
             ),
           ),
+
+          // Demo Mode Banner (when backend isn't connected or Demo Mode toggled on)
+          if (isDemoMode)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+              child: GlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                borderRadius: 14,
+                backgroundColor: const Color(0xFFF59E0B).withValues(alpha: 0.10),
+                border: Border.all(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.bolt, size: 16, color: Color(0xFFF59E0B)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        tutor.lastDemoReason ??
+                            (settings.demoMode
+                                ? "Demo Mode active (simulated local tutor)"
+                                : "No API key connected — using Demo Mode"),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                        );
+                      },
+                      child: const Text(
+                        "Settings",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFF59E0B),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
           // Active Page Context Bar
           if (browser.activeTab != null && !browser.activeTab!.isNewTab)

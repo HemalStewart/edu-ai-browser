@@ -43,6 +43,88 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Demo Mode & Backend Fallback Section
+            GlassCard(
+              borderRadius: 20,
+              border: Border.all(
+                color: settingsProv.isDemoActive
+                    ? const Color(0xFFF59E0B).withValues(alpha: 0.45)
+                    : const Color(0xFF10B981).withValues(alpha: 0.45),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        settingsProv.isDemoActive
+                            ? Icons.offline_bolt_outlined
+                            : Icons.cloud_done_outlined,
+                        color: settingsProv.isDemoActive
+                            ? const Color(0xFFF59E0B)
+                            : const Color(0xFF10B981),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        "BACKEND & DEMO MODE",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
+                          color: settingsProv.isDemoActive
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFF10B981),
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: (settingsProv.isDemoActive
+                                  ? const Color(0xFFF59E0B)
+                                  : const Color(0xFF10B981))
+                              .withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          settings.demoMode
+                              ? "Demo Forced"
+                              : (!settings.hasActiveApiKey
+                                  ? "Auto Demo"
+                                  : "Live AI"),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: settingsProv.isDemoActive
+                                ? const Color(0xFFF59E0B)
+                                : const Color(0xFF10B981),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      "Enable Demo Mode",
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      "Simulate AI Tutor responses locally without calling Gemini or OpenAI. Also activates automatically when no API key is set or offline.",
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    value: settings.demoMode,
+                    activeTrackColor: const Color(0xFFF59E0B),
+                    onChanged: (_) => settingsProv.toggleDemoMode(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
             // AI Configuration Section
             GlassCard(
               borderRadius: 20,

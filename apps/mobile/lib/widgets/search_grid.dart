@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/constants/app_constants.dart';
+import '../core/constants/demo_content.dart';
 import '../providers/browser_provider.dart';
+import '../providers/settings_provider.dart';
 import '../widgets/glass_card.dart';
 
 class SearchGrid extends StatelessWidget {
@@ -11,13 +13,43 @@ class SearchGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final browser = context.read<BrowserProvider>();
+    final settingsProv = context.watch<SettingsProvider>();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 12),
+          if (settingsProv.isDemoActive) ...[
+            GlassCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              borderRadius: 16,
+              backgroundColor: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+              border: Border.all(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_awesome, color: Color(0xFFF59E0B), size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      settingsProv.demoMode
+                          ? "Demo Mode is ON — AI Tutor and offline study lessons work without a backend."
+                          : "No AI backend key configured — AI Tutor runs in Demo Mode automatically.",
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          const SizedBox(height: 4),
           // Heading
           ShaderMask(
             shaderCallback: (bounds) => const LinearGradient(
@@ -97,7 +129,109 @@ class SearchGrid extends StatelessWidget {
             },
           ),
 
-          const SizedBox(height: 36),
+          const SizedBox(height: 32),
+
+          // Offline Demo Study Lessons Section
+          Row(
+            children: [
+              const Icon(Icons.menu_book_rounded, size: 20, color: Color(0xFFF59E0B)),
+              const SizedBox(width: 8),
+              Text(
+                "DEMO STUDY LESSONS (OFFLINE READY)",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                  color: isDark ? Colors.white54 : Colors.black45,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          SizedBox(
+            height: 132,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: DemoContent.demoPages.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final page = DemoContent.demoPages[index];
+                return SizedBox(
+                  width: 230,
+                  child: InkWell(
+                    onTap: () => browser.openDemoPage(page),
+                    borderRadius: BorderRadius.circular(18),
+                    child: GlassCard(
+                      padding: const EdgeInsets.all(14),
+                      borderRadius: 18,
+                      border: Border.all(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF59E0B)
+                                      .withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  page.category,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFFF59E0B),
+                                  ),
+                                ),
+                              ),
+                              const Icon(Icons.offline_pin_outlined,
+                                  size: 16, color: Color(0xFF10B981)),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                page.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark ? Colors.white : Colors.black87,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                page.summary,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color:
+                                      isDark ? Colors.white60 : Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 32),
 
           // Discovery Deck Section
           Row(

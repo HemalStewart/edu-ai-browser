@@ -11,9 +11,9 @@ import 'package:mobile/providers/settings_provider.dart';
 import 'package:mobile/screens/home_browser_screen.dart';
 
 void main() {
-  testWidgets('EduAiApp smoke test', (WidgetTester tester) async {
+  testWidgets('EduAiApp smoke test with demo mode indicators', (WidgetTester tester) async {
     final storageService = StorageService();
-    final aiService = AiService();
+    final aiService = AiService(demoDelay: Duration.zero);
 
     await tester.pumpWidget(
       MultiProvider(
@@ -30,7 +30,9 @@ void main() {
       ),
     );
 
-    // Verify Search Grid title renders
+    // Verify Search Grid title and Demo Mode elements render
     expect(find.text('Where to learn?'), findsOneWidget);
+    expect(find.text('Tutor · Demo'), findsOneWidget);
+    expect(find.text('DEMO STUDY LESSONS (OFFLINE READY)'), findsOneWidget);
   });
 }

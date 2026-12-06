@@ -17,6 +17,8 @@ class SettingsProvider with ChangeNotifier {
   String get defaultSearchEngine => _settings.defaultSearchEngine;
   bool get integrityMode => _settings.integrityMode;
   String get aiProvider => _settings.aiProvider;
+  bool get demoMode => _settings.demoMode;
+  bool get isDemoActive => _settings.isDemoActive;
 
   Future<void> _load() async {
     _settings = await _storageService.loadSettings();
@@ -34,6 +36,7 @@ class SettingsProvider with ChangeNotifier {
     String? aiProvider,
     bool? restoreSession,
     bool? integrityMode,
+    bool? demoMode,
   }) async {
     if (themeMode != null) _settings.themeMode = themeMode;
     if (defaultSearchEngine != null) _settings.defaultSearchEngine = defaultSearchEngine;
@@ -44,6 +47,7 @@ class SettingsProvider with ChangeNotifier {
     if (aiProvider != null) _settings.aiProvider = aiProvider;
     if (restoreSession != null) _settings.restoreSession = restoreSession;
     if (integrityMode != null) _settings.integrityMode = integrityMode;
+    if (demoMode != null) _settings.demoMode = demoMode;
 
     notifyListeners();
     await _storageService.saveSettings(_settings);
@@ -51,6 +55,12 @@ class SettingsProvider with ChangeNotifier {
 
   Future<void> toggleIntegrityMode() async {
     _settings.integrityMode = !_settings.integrityMode;
+    notifyListeners();
+    await _storageService.saveSettings(_settings);
+  }
+
+  Future<void> toggleDemoMode() async {
+    _settings.demoMode = !_settings.demoMode;
     notifyListeners();
     await _storageService.saveSettings(_settings);
   }

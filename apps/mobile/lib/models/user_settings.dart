@@ -10,6 +10,7 @@ class UserSettings {
   String aiProvider; // 'gemini' or 'openai'
   bool restoreSession;
   bool integrityMode;
+  bool demoMode;
 
   UserSettings({
     this.themeMode = ThemeMode.dark,
@@ -21,7 +22,17 @@ class UserSettings {
     this.aiProvider = 'gemini',
     this.restoreSession = true,
     this.integrityMode = false,
+    this.demoMode = false,
   });
+
+  bool get hasActiveApiKey {
+    if (aiProvider == 'openai') {
+      return openAiApiKey.trim().isNotEmpty;
+    }
+    return geminiApiKey.trim().isNotEmpty;
+  }
+
+  bool get isDemoActive => demoMode || !hasActiveApiKey;
 
   Map<String, dynamic> toJson() => {
         'themeMode': themeMode.name,
@@ -33,6 +44,7 @@ class UserSettings {
         'aiProvider': aiProvider,
         'restoreSession': restoreSession,
         'integrityMode': integrityMode,
+        'demoMode': demoMode,
       };
 
   factory UserSettings.fromJson(Map<String, dynamic> json) => UserSettings(
@@ -48,5 +60,6 @@ class UserSettings {
         aiProvider: json['aiProvider'] as String? ?? 'gemini',
         restoreSession: json['restoreSession'] as bool? ?? true,
         integrityMode: json['integrityMode'] as bool? ?? false,
+        demoMode: json['demoMode'] as bool? ?? false,
       );
 }
