@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/browser_provider.dart';
 import '../widgets/glass_card.dart';
 
@@ -17,7 +18,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
 
     final filtered = browser.history.where((h) {
       if (_searchQuery.isEmpty) return true;
@@ -26,31 +27,39 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: p.canvas,
       appBar: AppBar(
         title: const Text("Browsing History"),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(color: p.line, height: 1),
+        ),
         actions: [
           if (browser.history.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: Icon(Icons.delete_sweep_outlined, color: p.fg),
               tooltip: "Clear All History",
               onPressed: () {
                 showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text("Clear History"),
-                    content: const Text(
-                        "Are you sure you want to delete all browsing history?"),
+                    backgroundColor: p.card,
+                    title: Text("Clear History", style: TextStyle(color: p.fg)),
+                    content: Text(
+                      "Are you sure you want to delete all browsing history?",
+                      style: TextStyle(color: p.fg2),
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text("Cancel"),
+                        child: Text("Cancel", style: TextStyle(color: p.fg3)),
                       ),
                       TextButton(
                         onPressed: () {
                           browser.clearHistory();
                           Navigator.pop(ctx);
                         },
-                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        style: TextButton.styleFrom(foregroundColor: p.danger),
                         child: const Text("Clear All"),
                       ),
                     ],
@@ -62,23 +71,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
       body: Column(
         children: [
-          // Search box
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: TextField(
               onChanged: (val) => setState(() => _searchQuery = val),
+              style: TextStyle(color: p.fg, fontSize: 13),
               decoration: InputDecoration(
                 hintText: "Search history...",
-                prefixIcon: const Icon(Icons.search, size: 20),
-                filled: true,
-                fillColor: isDark ? const Color(0xFF14141E) : Colors.white,
+                prefixIcon: Icon(Icons.search, size: 20, color: p.fg3),
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: isDark ? Colors.white12 : Colors.black12,
-                  ),
-                ),
               ),
             ),
           ),
@@ -88,18 +89,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.history,
-                          size: 48,
-                          color: isDark ? Colors.white24 : Colors.black26,
-                        ),
+                        Icon(Icons.history, size: 48, color: p.fg3),
                         const SizedBox(height: 12),
                         Text(
                           "No history found",
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: isDark ? Colors.white38 : Colors.black38,
-                          ),
+                          style: TextStyle(fontSize: 16, color: p.fg3),
                         ),
                       ],
                     ),
@@ -113,69 +107,57 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       final dateStr =
                           DateFormat('MMM d, h:mm a').format(item.timestamp);
 
-                      return InkWell(
+                      return GlassCard(
                         onTap: () {
                           browser.navigate(item.url);
                           Navigator.pop(context);
                         },
-                        borderRadius: BorderRadius.circular(16),
-                        child: GlassCard(
-                          padding: const EdgeInsets.all(12),
-                          borderRadius: 16,
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.language,
-                                  size: 18,
-                                  color: Color(0xFF3B82F6),
-                                ),
+                        padding: const EdgeInsets.all(12),
+                        borderRadius: 10,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: p.raised,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: p.line),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.title.isEmpty ? item.url : item.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                              child: Icon(Icons.language, size: 18, color: p.fg),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title.isEmpty ? item.url : item.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: AppTheme.fontFamily,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: p.fg,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      item.url,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark
-                                            ? Colors.white38
-                                            : Colors.black38,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item.url,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: 11, color: p.fg3),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                dateStr,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: isDark ? Colors.white38 : Colors.black38,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              dateStr,
+                              style: TextStyle(fontSize: 10, color: p.fg3),
+                            ),
+                          ],
                         ),
                       );
                     },

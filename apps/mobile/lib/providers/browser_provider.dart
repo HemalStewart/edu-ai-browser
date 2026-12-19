@@ -78,7 +78,23 @@ class BrowserProvider with ChangeNotifier {
   }
 
   void _setupController(TabSession tab) {
-    final controller = WebViewController()
+    final demoPage = DemoContent.findByUrl(tab.url);
+    if (demoPage != null) {
+      tab.title = demoPage.title;
+      tab.peek = demoPage.summary;
+      tab.status = TabStatus.live;
+      tab.loadingProgress = 100;
+    }
+
+    final WebViewController controller;
+    try {
+      controller = WebViewController();
+    } catch (_) {
+      // Headless VM tests run without a registered WebViewPlatform implementation.
+      return;
+    }
+
+    controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -138,12 +154,7 @@ class BrowserProvider with ChangeNotifier {
         ),
       );
 
-    final demoPage = DemoContent.findByUrl(tab.url);
     if (demoPage != null) {
-      tab.title = demoPage.title;
-      tab.peek = demoPage.summary;
-      tab.status = TabStatus.live;
-      tab.loadingProgress = 100;
       controller.loadHtmlString(demoPage.toHtml());
     } else if (tab.url.isNotEmpty && tab.url != "about:blank") {
       controller.loadRequest(Uri.parse(tab.url));

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../core/constants/demo_content.dart';
+import '../core/theme/app_theme.dart';
 import '../models/tab_session.dart';
 import '../providers/browser_provider.dart';
 import '../providers/settings_provider.dart';
@@ -57,12 +58,12 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
   }
 
   Widget _buildOfflineFallback(BuildContext context, BrowserProvider browser) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: GlassCard(
-          borderRadius: 24,
+          borderRadius: 16,
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -71,27 +72,33 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                  color: p.warn.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.cloud_off_rounded,
-                  color: Color(0xFFF59E0B),
+                  color: p.warn,
                   size: 28,
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 "Page Unreachable",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: p.fg,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 "This site couldn't be reached right now. You can retry or switch to an offline Demo Study Lesson.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 13,
-                  color: isDark ? Colors.white60 : Colors.black54,
+                  color: p.fg3,
                 ),
               ),
               const SizedBox(height: 20),
@@ -103,9 +110,11 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
                       icon: const Icon(Icons.refresh, size: 18),
                       label: const Text("Retry"),
                       style: OutlinedButton.styleFrom(
+                        foregroundColor: p.fg,
+                        side: BorderSide(color: p.line),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),
@@ -119,11 +128,12 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
                       icon: const Icon(Icons.menu_book_rounded, size: 18),
                       label: const Text("Demo Lesson"),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF59E0B),
-                        foregroundColor: Colors.white,
+                        backgroundColor: p.accent,
+                        foregroundColor: p.accentFg,
+                        elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),
@@ -141,24 +151,22 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
   Widget build(BuildContext context) {
     final browser = context.watch<BrowserProvider>();
     final settingsProv = context.watch<SettingsProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
     final activeTab = browser.activeTab;
 
     return Scaffold(
+      backgroundColor: p.canvas,
       body: SafeArea(
         child: Column(
           children: [
-            // Tab Strip Bar
             TabStripBar(
               onOpenTabsGrid: _openTabsOverview,
             ),
 
-            // Address & Navigation Bar
             AddressBar(
               onReaderToggled: () => browser.toggleReaderMode(),
             ),
 
-            // Main View Area: Reader Mode, New Tab Search, Offline Fallback, or Live WebView
             Expanded(
               child: browser.isReaderMode
                   ? ReaderModeScreen(onOpenAiTutor: _openAiTutor)
@@ -168,79 +176,85 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
                           ? _buildOfflineFallback(context, browser)
                           : (activeTab.controller != null
                               ? WebViewWidget(controller: activeTab.controller!)
-                              : const Center(child: CircularProgressIndicator())))),
+                              : Center(child: CircularProgressIndicator(color: p.accent))))),
             ),
           ],
         ),
       ),
-      // Bottom Navigation Control Surface
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF0F172A) : Colors.white,
+          color: p.pane,
           border: Border(
-            top: BorderSide(
-              color: isDark ? Colors.white10 : Colors.black12,
-              width: 1,
-            ),
+            top: BorderSide(color: p.line, width: 1),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
         ),
         child: SafeArea(
           top: false,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Browser navigation: Back, Forward, Reload
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+                    icon: Icon(Icons.arrow_back_ios_new, size: 17, color: p.fg),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(34, 34),
+                    ),
                     onPressed: () => browser.goBack(),
                     tooltip: "Back",
                   ),
                   IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                    icon: Icon(Icons.arrow_forward_ios, size: 17, color: p.fg),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(34, 34),
+                    ),
                     onPressed: () => browser.goForward(),
                     tooltip: "Forward",
                   ),
                   IconButton(
-                    icon: const Icon(Icons.refresh, size: 22),
+                    icon: Icon(Icons.refresh, size: 19, color: p.fg),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(34, 34),
+                    ),
                     onPressed: () => browser.reload(),
                     tooltip: "Reload",
                   ),
                 ],
               ),
 
-              // Middle: Learning Quick Tools Trigger
               InkWell(
                 onTap: _openQuickTools,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
-                    ),
+                    color: p.raised,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: p.line),
                   ),
-                  child: const Row(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.bolt, size: 16, color: Color(0xFFF59E0B)),
-                      SizedBox(width: 4),
+                      Icon(Icons.bolt, size: 15, color: p.warn),
+                      const SizedBox(width: 4),
                       Text(
                         "Tools",
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFF59E0B),
+                          fontWeight: FontWeight.w700,
+                          color: p.fg,
                         ),
                       ),
                     ],
@@ -248,29 +262,41 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
                 ),
               ),
 
-              // AI Tutor Main Trigger Button
-              ElevatedButton.icon(
-                onPressed: _openAiTutor,
-                icon: const Icon(Icons.auto_awesome, size: 16),
-                label: Text(settingsProv.isDemoActive ? "Tutor · Demo" : "AI Tutor"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: settingsProv.isDemoActive
-                      ? const Color(0xFFF59E0B)
-                      : const Color(0xFF3B82F6),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+              Flexible(
+                child: ElevatedButton.icon(
+                  onPressed: _openAiTutor,
+                  icon: const Icon(Icons.auto_awesome, size: 15),
+                  label: Text(
+                    settingsProv.isDemoActive ? "Tutor · Demo" : "AI Tutor",
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.fontFamily,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  elevation: 2,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: settingsProv.isDemoActive ? p.warn : p.accent,
+                    foregroundColor: settingsProv.isDemoActive ? Colors.black : p.accentFg,
+                    elevation: 0,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                 ),
               ),
 
-              // Overflow Menu
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert),
+                icon: Icon(Icons.more_vert, color: p.fg, size: 20),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                color: p.card,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: p.line),
                 ),
                 onSelected: (val) {
                   switch (val) {
@@ -311,54 +337,54 @@ class _HomeBrowserScreenState extends State<HomeBrowserScreen> {
                   }
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'library',
                     child: Row(
                       children: [
-                        Icon(Icons.local_library_outlined, size: 18),
-                        SizedBox(width: 10),
-                        Text("Study Library"),
+                        Icon(Icons.local_library_outlined, size: 18, color: p.fg),
+                        const SizedBox(width: 10),
+                        Text("Study Library", style: TextStyle(color: p.fg)),
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'bookmarks',
                     child: Row(
                       children: [
-                        Icon(Icons.bookmark_border, size: 18),
-                        SizedBox(width: 10),
-                        Text("Bookmarks"),
+                        Icon(Icons.bookmark_border, size: 18, color: p.fg),
+                        const SizedBox(width: 10),
+                        Text("Bookmarks", style: TextStyle(color: p.fg)),
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'history',
                     child: Row(
                       children: [
-                        Icon(Icons.history, size: 18),
-                        SizedBox(width: 10),
-                        Text("History"),
+                        Icon(Icons.history, size: 18, color: p.fg),
+                        const SizedBox(width: 10),
+                        Text("History", style: TextStyle(color: p.fg)),
                       ],
                     ),
                   ),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'share',
                     child: Row(
                       children: [
-                        Icon(Icons.share_outlined, size: 18),
-                        SizedBox(width: 10),
-                        Text("Share Page"),
+                        Icon(Icons.share_outlined, size: 18, color: p.fg),
+                        const SizedBox(width: 10),
+                        Text("Share Page", style: TextStyle(color: p.fg)),
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'settings',
                     child: Row(
                       children: [
-                        Icon(Icons.settings_outlined, size: 18),
-                        SizedBox(width: 10),
-                        Text("Settings & AI"),
+                        Icon(Icons.settings_outlined, size: 18, color: p.fg),
+                        const SizedBox(width: 10),
+                        Text("Settings & AI", style: TextStyle(color: p.fg)),
                       ],
                     ),
                   ),

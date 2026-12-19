@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/glass_card.dart';
 
@@ -33,23 +34,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final settingsProv = context.watch<SettingsProvider>();
     final settings = settingsProv.settings;
+    final p = AppTheme.of(context);
 
     return Scaffold(
+      backgroundColor: p.canvas,
       appBar: AppBar(
         title: const Text("Settings & AI Config"),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(color: p.line, height: 1),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Demo Mode & Backend Fallback Section
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               border: Border.all(
-                color: settingsProv.isDemoActive
-                    ? const Color(0xFFF59E0B).withValues(alpha: 0.45)
-                    : const Color(0xFF10B981).withValues(alpha: 0.45),
+                color: (settingsProv.isDemoActive ? p.warn : p.ok).withValues(alpha: 0.45),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,46 +64,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         settingsProv.isDemoActive
                             ? Icons.offline_bolt_outlined
                             : Icons.cloud_done_outlined,
-                        color: settingsProv.isDemoActive
-                            ? const Color(0xFFF59E0B)
-                            : const Color(0xFF10B981),
+                        color: settingsProv.isDemoActive ? p.warn : p.ok,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         "BACKEND & DEMO MODE",
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: settingsProv.isDemoActive
-                              ? const Color(0xFFF59E0B)
-                              : const Color(0xFF10B981),
+                          letterSpacing: 1.4,
+                          color: settingsProv.isDemoActive ? p.warn : p.ok,
                         ),
                       ),
                       const Spacer(),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: (settingsProv.isDemoActive
-                                  ? const Color(0xFFF59E0B)
-                                  : const Color(0xFF10B981))
-                              .withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
+                          color: (settingsProv.isDemoActive ? p.warn : p.ok).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           settings.demoMode
                               ? "Demo Forced"
-                              : (!settings.hasActiveApiKey
-                                  ? "Auto Demo"
-                                  : "Live AI"),
+                              : (!settings.hasActiveApiKey ? "Auto Demo" : "Live AI"),
                           style: TextStyle(
                             fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: settingsProv.isDemoActive
-                                ? const Color(0xFFF59E0B)
-                                : const Color(0xFF10B981),
+                            fontWeight: FontWeight.w700,
+                            color: settingsProv.isDemoActive ? p.warn : p.ok,
                           ),
                         ),
                       ),
@@ -108,16 +101,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
+                    title: Text(
                       "Enable Demo Mode",
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.fg),
                     ),
-                    subtitle: const Text(
+                    subtitle: Text(
                       "Simulate AI Tutor responses locally without calling Gemini or OpenAI. Also activates automatically when no API key is set or offline.",
-                      style: TextStyle(fontSize: 12),
+                      style: TextStyle(fontSize: 12, color: p.fg3),
                     ),
                     value: settings.demoMode,
-                    activeTrackColor: const Color(0xFFF59E0B),
                     onChanged: (_) => settingsProv.toggleDemoMode(),
                   ),
                 ],
@@ -125,33 +117,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 20),
 
-            // AI Configuration Section
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.psychology, color: Color(0xFF3B82F6), size: 20),
-                      SizedBox(width: 8),
+                      Icon(Icons.psychology, color: p.fg, size: 20),
+                      const SizedBox(width: 8),
                       Text(
                         "AI MODEL & API KEYS",
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: Color(0xFF3B82F6),
+                          letterSpacing: 1.4,
+                          color: p.fg3,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  // Provider selection
                   Row(
                     children: [
-                      const Text("Active Provider",
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      Text(
+                        "Active Provider",
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.fg),
+                      ),
                       const Spacer(),
                       SegmentedButton<String>(
                         segments: const [
@@ -166,14 +159,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  // Gemini Key
                   TextField(
                     controller: _geminiKeyCtrl,
                     obscureText: true,
+                    style: TextStyle(color: p.fg, fontSize: 13),
                     decoration: const InputDecoration(
                       labelText: "Google Gemini API Key",
                       hintText: "Enter your Gemini API key",
-                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                     onChanged: (val) {
@@ -181,14 +173,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: 14),
-                  // OpenAI Key
                   TextField(
                     controller: _openAiKeyCtrl,
                     obscureText: true,
+                    style: TextStyle(color: p.fg, fontSize: 13),
                     decoration: const InputDecoration(
                       labelText: "OpenAI API Key",
                       hintText: "Enter your OpenAI API key",
-                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                     onChanged: (val) {
@@ -200,24 +191,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Academic Integrity & Features
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.verified_user_outlined,
-                          color: Color(0xFF10B981), size: 20),
-                      SizedBox(width: 8),
+                      Icon(Icons.verified_user_outlined, color: p.ok, size: 20),
+                      const SizedBox(width: 8),
                       Text(
                         "ACADEMIC INTEGRITY",
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: Color(0xFF10B981),
+                          letterSpacing: 1.4,
+                          color: p.ok,
                         ),
                       ),
                     ],
@@ -225,16 +215,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
+                    title: Text(
                       "Socratic Integrity Mode",
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.fg),
                     ),
-                    subtitle: const Text(
+                    subtitle: Text(
                       "Instructs the AI Tutor to guide with questions and hints rather than giving direct homework solutions.",
-                      style: TextStyle(fontSize: 12),
+                      style: TextStyle(fontSize: 12, color: p.fg3),
                     ),
                     value: settings.integrityMode,
-                    activeTrackColor: const Color(0xFF10B981),
                     onChanged: (_) => settingsProv.toggleIntegrityMode(),
                   ),
                 ],
@@ -242,45 +231,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Appearance & Search
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.palette_outlined,
-                          color: Color(0xFF8B5CF6), size: 20),
-                      SizedBox(width: 8),
+                      Icon(Icons.palette_outlined, color: p.fg, size: 20),
+                      const SizedBox(width: 8),
                       Text(
-                        "PREFERENCES",
+                        "APPEARANCE & PREFERENCES",
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: Color(0xFF8B5CF6),
+                          letterSpacing: 1.4,
+                          color: p.fg3,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  // Theme Mode
                   Row(
                     children: [
-                      const Text("App Theme",
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      const Spacer(),
+                      Expanded(
+                        child: Text(
+                          "App Theme",
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.fg),
+                        ),
+                      ),
                       DropdownButton<ThemeMode>(
                         value: settings.themeMode,
+                        dropdownColor: p.card,
+                        style: TextStyle(fontFamily: AppTheme.fontFamily, color: p.fg, fontSize: 13),
                         underline: const SizedBox(),
                         items: const [
-                          DropdownMenuItem(
-                              value: ThemeMode.dark, child: Text("Dark")),
-                          DropdownMenuItem(
-                              value: ThemeMode.light, child: Text("Light")),
-                          DropdownMenuItem(
-                              value: ThemeMode.system, child: Text("System")),
+                          DropdownMenuItem(value: ThemeMode.dark, child: Text("OLED Dark")),
+                          DropdownMenuItem(value: ThemeMode.light, child: Text("Plain White Light")),
+                          DropdownMenuItem(value: ThemeMode.system, child: Text("System")),
                         ],
                         onChanged: (mode) {
                           if (mode != null) {
@@ -290,46 +279,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                   ),
-                  const Divider(height: 24),
-                  // Search Engine
+                  Divider(height: 24, color: p.line),
                   Row(
                     children: [
-                      const Text("Search Engine",
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      const Spacer(),
+                      Expanded(
+                        child: Text(
+                          "Search Engine",
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.fg),
+                        ),
+                      ),
                       DropdownButton<String>(
                         value: settings.defaultSearchEngine,
+                        dropdownColor: p.card,
+                        style: TextStyle(fontFamily: AppTheme.fontFamily, color: p.fg, fontSize: 13),
                         underline: const SizedBox(),
                         items: const [
-                          DropdownMenuItem(
-                              value: "google", child: Text("Google")),
+                          DropdownMenuItem(value: "google", child: Text("Google")),
                           DropdownMenuItem(value: "bing", child: Text("Bing")),
-                          DropdownMenuItem(
-                              value: "duckduckgo", child: Text("DuckDuckGo")),
-                          DropdownMenuItem(
-                              value: "wikipedia", child: Text("Wikipedia")),
-                          DropdownMenuItem(
-                              value: "perplexity", child: Text("Perplexity")),
+                          DropdownMenuItem(value: "duckduckgo", child: Text("DuckDuckGo")),
+                          DropdownMenuItem(value: "wikipedia", child: Text("Wikipedia")),
+                          DropdownMenuItem(value: "perplexity", child: Text("Perplexity")),
                         ],
                         onChanged: (engine) {
                           if (engine != null) {
-                            settingsProv.updateSettings(
-                                defaultSearchEngine: engine);
+                            settingsProv.updateSettings(defaultSearchEngine: engine);
                           }
                         },
                       ),
                     ],
                   ),
-                  const Divider(height: 24),
-                  // Restore Session
+                  Divider(height: 24, color: p.line),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text("Restore open tabs on startup",
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    title: Text(
+                      "Restore open tabs on startup",
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.fg),
+                    ),
                     value: settings.restoreSession,
-                    activeTrackColor: const Color(0xFF3B82F6),
-                    onChanged: (val) =>
-                        settingsProv.updateSettings(restoreSession: val),
+                    onChanged: (val) => settingsProv.updateSettings(restoreSession: val),
                   ),
                 ],
               ),

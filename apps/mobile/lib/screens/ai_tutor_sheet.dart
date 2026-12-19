@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../models/chat_message.dart';
 import '../models/quick_tool.dart';
 import '../providers/browser_provider.dart';
@@ -74,7 +75,7 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
     final tutor = context.watch<TutorProvider>();
     final settings = context.watch<SettingsProvider>();
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
 
     final isDemoMode = settings.isDemoActive || tutor.lastResponseWasDemo;
 
@@ -87,26 +88,25 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.90,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.pane,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: p.line)),
       ),
       child: Column(
         children: [
-          // Drag handle
           const SizedBox(height: 12),
           Center(
             child: Container(
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: p.lineStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: 10),
 
-          // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
@@ -115,107 +115,102 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                 Row(
                   children: [
                     Container(
-                      width: 10,
-                      height: 10,
+                      width: 9,
+                      height: 9,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isDemoMode
-                            ? const Color(0xFFF59E0B)
-                            : const Color(0xFF3B82F6),
+                        color: isDemoMode ? p.warn : p.ok,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       "AI Tutor",
                       style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
+                        color: p.fg,
                       ),
                     ),
                   ],
                 ),
-                Row(
-                  children: [
-                    // Demo / Provider toggle pill
-                    InkWell(
-                      onTap: () {
-                        if (settings.demoMode) {
-                          settings.toggleDemoMode();
-                        } else {
-                          settings.toggleAiProvider();
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: (isDemoMode
-                                  ? const Color(0xFFF59E0B)
-                                  : const Color(0xFF3B82F6))
-                              .withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: (isDemoMode
-                                    ? const Color(0xFFF59E0B)
-                                    : const Color(0xFF3B82F6))
-                                .withValues(alpha: 0.35),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: InkWell(
+                          onTap: () {
+                            if (settings.demoMode) {
+                              settings.toggleDemoMode();
+                            } else {
+                              settings.toggleAiProvider();
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: p.raised,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: p.line),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    providerLabel,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: AppTheme.fontFamily,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: isDemoMode ? p.warn : p.fg,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.sync_alt,
+                                  size: 12,
+                                  color: isDemoMode ? p.warn : p.fg,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              providerLabel,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: isDemoMode
-                                    ? const Color(0xFFF59E0B)
-                                    : const Color(0xFF3B82F6),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.sync_alt,
-                              size: 12,
-                              color: isDemoMode
-                                  ? const Color(0xFFF59E0B)
-                                  : const Color(0xFF3B82F6),
-                            ),
-                          ],
-                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, size: 20),
-                      tooltip: "Clear Chat",
-                      onPressed: () => tutor.clearChat(),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 20),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      IconButton(
+                        icon: Icon(Icons.delete_outline, size: 20, color: p.fg3),
+                        tooltip: "Clear Chat",
+                        onPressed: () => tutor.clearChat(),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close, size: 20, color: p.fg3),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
 
-          // Demo Mode Banner (when backend isn't connected or Demo Mode toggled on)
           if (isDemoMode)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
               child: GlassCard(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                borderRadius: 14,
-                backgroundColor: const Color(0xFFF59E0B).withValues(alpha: 0.10),
+                borderRadius: 10,
+                backgroundColor: p.warn.withValues(alpha: 0.1),
                 border: Border.all(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                  color: p.warn.withValues(alpha: 0.35),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.bolt, size: 16, color: Color(0xFFF59E0B)),
+                    Icon(Icons.bolt, size: 16, color: p.warn),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -225,9 +220,10 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                                 : "No API key connected — using Demo Mode"),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
+                          color: p.fg,
                         ),
                       ),
                     ),
@@ -238,12 +234,12 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                           MaterialPageRoute(builder: (_) => const SettingsScreen()),
                         );
                       },
-                      child: const Text(
+                      child: Text(
                         "Settings",
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFF59E0B),
+                          fontWeight: FontWeight.w700,
+                          color: p.warn,
                         ),
                       ),
                     ),
@@ -252,25 +248,25 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
               ),
             ),
 
-          // Active Page Context Bar
           if (browser.activeTab != null && !browser.activeTab!.isNewTab)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: GlassCard(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                borderRadius: 14,
+                borderRadius: 10,
                 child: Row(
                   children: [
-                    const Icon(Icons.link, size: 16, color: Color(0xFF10B981)),
+                    Icon(Icons.link, size: 16, color: p.ok),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         "Grounded in: ${browser.activeTab!.title}",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
+                          color: p.fg,
                         ),
                       ),
                     ),
@@ -287,12 +283,12 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                           );
                         }
                       },
-                      child: const Text(
+                      child: Text(
                         "Sync",
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3B82F6),
+                          fontWeight: FontWeight.w700,
+                          color: p.fg,
                         ),
                       ),
                     ),
@@ -301,9 +297,8 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
               ),
             ),
 
-          const Divider(height: 1),
+          Divider(height: 1, color: p.line),
 
-          // Chat Messages List
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
@@ -315,19 +310,23 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                     alignment: Alignment.centerLeft,
                     child: GlassCard(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      borderRadius: 18,
-                      child: const Row(
+                      borderRadius: 12,
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: p.accent),
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
                             "Tutor is reasoning...",
-                            style: TextStyle(fontSize: 13, fontStyle: FontStyle.italic),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontStyle: FontStyle.italic,
+                              color: p.fg2,
+                            ),
                           ),
                         ],
                       ),
@@ -338,7 +337,6 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                 final msg = tutor.messages[index];
                 final isUser = msg.role == MessageRole.user;
 
-                // Check if message contains quiz or flashcard content
                 final hasFlashcards = !isUser &&
                     (msg.text.contains("Front:") || msg.text.contains("front:"));
                 final hasQuiz = !isUser &&
@@ -352,24 +350,14 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                       maxWidth: MediaQuery.of(context).size.width * 0.85,
                     ),
                     decoration: BoxDecoration(
-                      color: isUser
-                          ? const Color(0xFF3B82F6)
-                          : (isDark
-                              ? const Color(0xFF1E293B)
-                              : Colors.white),
+                      color: isUser ? p.accent : p.card,
                       borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(20),
-                        topRight: const Radius.circular(20),
-                        bottomLeft: isUser ? const Radius.circular(20) : const Radius.circular(4),
-                        bottomRight: isUser ? const Radius.circular(4) : const Radius.circular(20),
+                        topLeft: const Radius.circular(14),
+                        topRight: const Radius.circular(14),
+                        bottomLeft: isUser ? const Radius.circular(14) : const Radius.circular(4),
+                        bottomRight: isUser ? const Radius.circular(4) : const Radius.circular(14),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      border: isUser ? null : Border.all(color: p.line),
                     ),
                     padding: const EdgeInsets.all(14),
                     child: Column(
@@ -381,15 +369,13 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                             Theme.of(context),
                           ).copyWith(
                             p: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: 14,
                               height: 1.45,
-                              color: isUser
-                                  ? Colors.white
-                                  : (isDark ? const Color(0xFFE2E8F0) : const Color(0xFF1E293B)),
+                              color: isUser ? p.accentFg : p.fg,
                             ),
                           ),
                         ),
-                        // Interactive action buttons if parsed
                         if (hasFlashcards) ...[
                           const SizedBox(height: 10),
                           ElevatedButton.icon(
@@ -406,11 +392,12 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                             icon: const Icon(Icons.style, size: 16),
                             label: const Text("Open Interactive Flashcards"),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF10B981),
-                              foregroundColor: Colors.white,
+                              backgroundColor: p.accent,
+                              foregroundColor: p.accentFg,
+                              elevation: 0,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                           ),
@@ -431,11 +418,12 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                             icon: const Icon(Icons.quiz, size: 16),
                             label: const Text("Take Interactive Quiz"),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFF59E0B),
-                              foregroundColor: Colors.white,
+                              backgroundColor: p.accent,
+                              foregroundColor: p.accentFg,
+                              elevation: 0,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                           ),
@@ -448,7 +436,6 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
             ),
           ),
 
-          // Quick Action Tools Carousel
           Container(
             height: 38,
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -459,18 +446,18 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
               itemBuilder: (context, index) {
                 final tool = QuickTool.defaultTools[index];
                 return ActionChip(
-                  avatar: Icon(tool.icon, size: 14, color: tool.color),
+                  avatar: Icon(tool.icon, size: 14, color: p.fg),
                   label: Text(
                     tool.title,
                     style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: p.fg,
                     ),
                   ),
-                  backgroundColor: isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.black.withValues(alpha: 0.04),
+                  backgroundColor: p.card,
+                  side: BorderSide(color: p.line),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   onPressed: () async {
                     final page = await browser.extractPageContext();
@@ -490,7 +477,6 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
             ),
           ),
 
-          // Input Bar
           Container(
             padding: EdgeInsets.fromLTRB(
               16,
@@ -504,23 +490,21 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: isDark ? Colors.white12 : Colors.black12,
-                      ),
+                      color: p.isDark ? p.card : p.canvas,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: p.line),
                     ),
                     child: TextField(
                       controller: _textController,
                       onSubmitted: (_) => _sendMessage(),
-                      style: const TextStyle(fontSize: 14),
+                      style: TextStyle(fontSize: 14, color: p.fg),
                       decoration: InputDecoration(
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
                         hintText: "Ask AI Tutor a question...",
-                        hintStyle: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? Colors.white38 : Colors.black38,
-                        ),
+                        hintStyle: TextStyle(fontSize: 13, color: p.fg3),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -532,8 +516,8 @@ class _AiTutorSheetState extends State<AiTutorSheet> {
                   onPressed: tutor.isThinking ? null : _sendMessage,
                   icon: const Icon(Icons.arrow_upward, size: 20),
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
-                    foregroundColor: Colors.white,
+                    backgroundColor: p.accent,
+                    foregroundColor: p.accentFg,
                   ),
                 ),
               ],

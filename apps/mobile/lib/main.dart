@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'services/ai_service.dart';
@@ -42,6 +43,18 @@ class EduAiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settingsProv = context.watch<SettingsProvider>();
+    final isLight = settingsProv.themeMode == ThemeMode.light;
+
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor:
+            isLight ? BrowserPalette.light.pane : BrowserPalette.dark.pane,
+        systemNavigationBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
+      ),
+    );
 
     return MaterialApp(
       title: 'EduAI Browser',

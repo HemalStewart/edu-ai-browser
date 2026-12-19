@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/browser_provider.dart';
 import '../widgets/glass_card.dart';
 
@@ -9,39 +10,38 @@ class BookmarksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
 
     return Scaffold(
+      backgroundColor: p.canvas,
       appBar: AppBar(
         title: const Text("Saved Bookmarks"),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(color: p.line, height: 1),
+        ),
       ),
       body: browser.bookmarks.isEmpty
           ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.bookmark_border,
-                    size: 48,
-                    color: isDark ? Colors.white24 : Colors.black26,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    "No bookmarks yet",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: isDark ? Colors.white38 : Colors.black38,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.bookmark_border, size: 48, color: p.fg3),
+                    const SizedBox(height: 12),
+                    Text(
+                      "No bookmarks yet",
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.fg),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "Tap the bookmark icon in the address bar to save pages.",
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.white24 : Colors.black26,
+                    const SizedBox(height: 4),
+                    Text(
+                      "Tap the bookmark icon in the address bar to save pages.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: p.fg3),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             )
           : GridView.builder(
@@ -56,69 +56,61 @@ class BookmarksScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final b = browser.bookmarks[index];
 
-                return InkWell(
+                return GlassCard(
                   onTap: () {
                     browser.navigate(b.url);
                     Navigator.pop(context);
                   },
-                  borderRadius: BorderRadius.circular(20),
-                  child: GlassCard(
-                    padding: const EdgeInsets.all(14),
-                    borderRadius: 20,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.bookmark,
-                                size: 18,
-                                color: Color(0xFF3B82F6),
-                              ),
+                  padding: const EdgeInsets.all(14),
+                  borderRadius: 12,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: p.raised,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: p.line),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.close, size: 16),
-                              padding: EdgeInsets.zero,
-                              constraints:
-                                  const BoxConstraints(minWidth: 28, minHeight: 28),
-                              onPressed: () => browser.removeBookmark(b.id),
+                            child: Icon(Icons.bookmark, size: 17, color: p.fg),
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.close, size: 16, color: p.fg3),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                            onPressed: () => browser.removeBookmark(b.id),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            b.title.isEmpty ? b.url : b.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: p.fg,
                             ),
-                          ],
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              b.title.isEmpty ? b.url : b.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              b.url,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: isDark ? Colors.white38 : Colors.black38,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            b.url,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 10, color: p.fg3),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/browser_provider.dart';
 import '../widgets/glass_card.dart';
 
@@ -9,24 +10,24 @@ class TabsOverviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0A0A0E) : const Color(0xFFF8FAFC),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.pane,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: p.line)),
       ),
       child: Column(
         children: [
-          // Drag handle
           Center(
             child: Container(
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: p.lineStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -37,26 +38,27 @@ class TabsOverviewSheet extends StatelessWidget {
             children: [
               Text(
                 "Tabs (${browser.tabs.length})",
-                style: const TextStyle(
+                style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
+                  color: p.fg,
                 ),
               ),
-              Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () {
-                      browser.createTab();
-                      Navigator.pop(context);
-                    },
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text("New Tab"),
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF3B82F6),
-                      textStyle: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
+              TextButton.icon(
+                onPressed: () {
+                  browser.createTab();
+                  Navigator.pop(context);
+                },
+                icon: Icon(Icons.add, size: 18, color: p.fg),
+                label: Text(
+                  "New Tab",
+                  style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontWeight: FontWeight.w700,
+                    color: p.fg,
                   ),
-                ],
+                ),
               ),
             ],
           ),
@@ -81,12 +83,10 @@ class TabsOverviewSheet extends StatelessWidget {
                   },
                   child: GlassCard(
                     padding: const EdgeInsets.all(12),
-                    borderRadius: 18,
+                    borderRadius: 12,
                     border: Border.all(
-                      color: isActive
-                          ? const Color(0xFF3B82F6)
-                          : (isDark ? Colors.white12 : Colors.black12),
-                      width: isActive ? 2 : 1,
+                      color: isActive ? p.accent : p.line,
+                      width: isActive ? 1.8 : 1,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,9 +98,7 @@ class TabsOverviewSheet extends StatelessWidget {
                               height: 8,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isActive
-                                    ? const Color(0xFF3B82F6)
-                                    : (isDark ? Colors.white30 : Colors.black26),
+                                color: isActive ? p.accent : p.fg3,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -110,55 +108,41 @@ class TabsOverviewSheet extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
+                                  fontFamily: AppTheme.fontFamily,
                                   fontSize: 12,
-                                  fontWeight:
-                                      isActive ? FontWeight.bold : FontWeight.w600,
+                                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                                  color: p.fg,
                                 ),
                               ),
                             ),
                             if (browser.tabs.length > 1)
                               GestureDetector(
                                 onTap: () => browser.closeTab(index),
-                                child: Icon(
-                                  Icons.close,
-                                  size: 16,
-                                  color: isDark ? Colors.white38 : Colors.black38,
-                                ),
+                                child: Icon(Icons.close, size: 16, color: p.fg3),
                               ),
                           ],
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          tab.url.isEmpty || tab.url == "about:blank"
-                              ? "about:blank"
-                              : tab.url,
+                          tab.url.isEmpty || tab.url == "about:blank" ? "about:blank" : tab.url,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isDark ? Colors.white38 : Colors.black38,
-                          ),
+                          style: TextStyle(fontSize: 10, color: p.fg3),
                         ),
                         const Spacer(),
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.04)
-                                : Colors.black.withValues(alpha: 0.03),
-                            borderRadius: BorderRadius.circular(12),
+                            color: p.raised,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: p.line),
                           ),
                           child: Text(
-                            tab.peek.isNotEmpty
-                                ? tab.peek
-                                : "Ready to explore",
+                            tab.peek.isNotEmpty ? tab.peek : "Ready to explore",
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: isDark ? Colors.white60 : Colors.black54,
-                            ),
+                            style: TextStyle(fontSize: 10, color: p.fg2),
                           ),
                         ),
                       ],

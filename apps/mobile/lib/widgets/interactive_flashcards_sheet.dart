@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 
 class FlashcardItem {
@@ -48,7 +49,6 @@ class InteractiveFlashcardsSheet extends StatefulWidget {
       items.add(FlashcardItem(front: currentFront, back: currentBack));
     }
 
-    // Fallback if separator format Front: ... | Back: ... was used
     if (items.isEmpty) {
       for (var line in lines) {
         if (line.contains('|') && line.toLowerCase().contains('front:')) {
@@ -75,13 +75,13 @@ class _InteractiveFlashcardsSheetState
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
     final total = widget.flashcards.length;
 
     if (total == 0) {
       return Container(
         padding: const EdgeInsets.all(24),
-        child: const Text("No flashcards found in this message."),
+        child: Text("No flashcards found in this message.", style: TextStyle(color: p.fg)),
       );
     }
 
@@ -91,18 +91,18 @@ class _InteractiveFlashcardsSheetState
       height: MediaQuery.of(context).size.height * 0.65,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.pane,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: p.line)),
       ),
       child: Column(
         children: [
-          // Drag handle
           Center(
             child: Container(
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: p.lineStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -113,19 +113,20 @@ class _InteractiveFlashcardsSheetState
             children: [
               Text(
                 "Flashcards (${_currentIndex + 1}/$total)",
-                style: const TextStyle(
+                style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
+                  color: p.fg,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close),
+                icon: Icon(Icons.close, color: p.fg3),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          // Interactive Card
           Expanded(
             child: GestureDetector(
               onTap: () {
@@ -134,21 +135,17 @@ class _InteractiveFlashcardsSheetState
                 });
               },
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
+                duration: const Duration(milliseconds: 280),
                 transitionBuilder: (child, animation) {
                   return ScaleTransition(scale: animation, child: child);
                 },
                 child: GlassCard(
                   key: ValueKey(_isFlipped),
-                  borderRadius: 24,
-                  backgroundColor: _isFlipped
-                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : const Color(0xFF3B82F6).withValues(alpha: 0.12),
+                  borderRadius: 14,
+                  backgroundColor: _isFlipped ? p.raised : p.card,
                   border: Border.all(
-                    color: _isFlipped
-                        ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                        : const Color(0xFF3B82F6).withValues(alpha: 0.4),
-                    width: 2,
+                    color: _isFlipped ? p.ok.withValues(alpha: 0.6) : p.lineStrong,
+                    width: 1.5,
                   ),
                   padding: const EdgeInsets.all(24),
                   child: Center(
@@ -157,24 +154,22 @@ class _InteractiveFlashcardsSheetState
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                             decoration: BoxDecoration(
-                              color: (_isFlipped
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFF3B82F6))
-                                  .withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(20),
+                              color: _isFlipped ? p.ok.withValues(alpha: 0.14) : p.raised,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: _isFlipped ? p.ok.withValues(alpha: 0.4) : p.line,
+                              ),
                             ),
                             child: Text(
                               _isFlipped ? "ANSWER / EXPLANATION" : "QUESTION / CONCEPT",
                               style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1,
-                                color: _isFlipped
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFF3B82F6),
+                                color: _isFlipped ? p.ok : p.fg,
                               ),
                             ),
                           ),
@@ -182,9 +177,11 @@ class _InteractiveFlashcardsSheetState
                           Text(
                             _isFlipped ? card.back : card.front,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: 18,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
+                              color: p.fg,
                               height: 1.4,
                             ),
                           ),
@@ -192,8 +189,9 @@ class _InteractiveFlashcardsSheetState
                           Text(
                             "Tap card to flip",
                             style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: 11,
-                              color: isDark ? Colors.white38 : Colors.black38,
+                              color: p.fg3,
                             ),
                           ),
                         ],
@@ -205,11 +203,10 @@ class _InteractiveFlashcardsSheetState
             ),
           ),
           const SizedBox(height: 20),
-          // Navigation controls
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ElevatedButton.icon(
+              OutlinedButton.icon(
                 onPressed: _currentIndex > 0
                     ? () {
                         setState(() {
@@ -218,12 +215,12 @@ class _InteractiveFlashcardsSheetState
                         });
                       }
                     : null,
-                icon: const Icon(Icons.arrow_back),
+                icon: const Icon(Icons.arrow_back, size: 16),
                 label: const Text("Previous"),
-                style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: p.fg,
+                  side: BorderSide(color: p.line),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),
               ElevatedButton.icon(
@@ -235,14 +232,13 @@ class _InteractiveFlashcardsSheetState
                         });
                       }
                     : null,
-                icon: const Icon(Icons.arrow_forward),
+                icon: const Icon(Icons.arrow_forward, size: 16),
                 label: const Text("Next"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  backgroundColor: p.accent,
+                  foregroundColor: p.accentFg,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),
             ],

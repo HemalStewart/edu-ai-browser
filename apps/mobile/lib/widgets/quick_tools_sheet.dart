@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../models/quick_tool.dart';
 import '../providers/browser_provider.dart';
 import '../providers/tutor_provider.dart';
@@ -16,7 +17,7 @@ class QuickToolsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
     final browser = context.read<BrowserProvider>();
     final tutor = context.read<TutorProvider>();
     final settings = context.read<SettingsProvider>().settings;
@@ -24,20 +25,20 @@ class QuickToolsSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14141E) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.pane,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: p.line)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
           Center(
             child: Container(
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: p.lineStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -46,38 +47,45 @@ class QuickToolsSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Learning Tools",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Learning Tools",
+                      style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: p.fg,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    "One-tap actions grounded in this page",
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                    const SizedBox(height: 2),
+                    Text(
+                      "One-tap actions grounded in this page",
+                      style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
+                        fontSize: 12,
+                        color: p.fg3,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  color: p.raised,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: p.line),
                 ),
-                child: const Text(
+                child: Text(
                   "AI Grounded",
                   style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF3B82F6),
+                    fontWeight: FontWeight.w700,
+                    color: p.fg,
                   ),
                 ),
               ),
@@ -96,7 +104,7 @@ class QuickToolsSheet extends StatelessWidget {
             itemCount: QuickTool.defaultTools.length,
             itemBuilder: (context, index) {
               final tool = QuickTool.defaultTools[index];
-              return InkWell(
+              return GlassCard(
                 onTap: () async {
                   Navigator.pop(context);
                   onOpenAiTutor();
@@ -112,59 +120,61 @@ class QuickToolsSheet extends StatelessWidget {
                     settings: settings,
                   );
                 },
-                borderRadius: BorderRadius.circular(18),
-                child: GlassCard(
-                  padding: const EdgeInsets.all(12),
-                  borderRadius: 18,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Icon(tool.icon, color: tool.color, size: 22),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: tool.color.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              tool.badge,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                color: tool.color,
-                              ),
-                            ),
+                padding: const EdgeInsets.all(12),
+                borderRadius: 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(tool.icon, color: p.fg, size: 20),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: p.raised,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: p.line),
                           ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tool.title,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            tool.detail,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          child: Text(
+                            tool.badge,
                             style: TextStyle(
-                              fontSize: 10,
-                              color: isDark ? Colors.white60 : Colors.black54,
+                              fontFamily: AppTheme.fontFamily,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: p.fg2,
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tool.title,
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontFamily,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: p.fg,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          tool.detail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontFamily,
+                            fontSize: 10,
+                            color: p.fg3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               );
             },

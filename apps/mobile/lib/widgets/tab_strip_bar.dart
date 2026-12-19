@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/browser_provider.dart';
+import '../providers/settings_provider.dart';
 import '../models/tab_session.dart';
 
 class TabStripBar extends StatelessWidget {
@@ -14,11 +16,16 @@ class TabStripBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final settings = context.watch<SettingsProvider>();
+    final p = AppTheme.of(context);
 
     return Container(
       height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: p.pane,
+        border: Border(bottom: BorderSide(color: p.line, width: 1)),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -33,50 +40,30 @@ class TabStripBar extends StatelessWidget {
                 return GestureDetector(
                   onTap: () => browser.selectTab(index),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                    duration: const Duration(milliseconds: 180),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    constraints: const BoxConstraints(minWidth: 100, maxWidth: 160),
+                    constraints: const BoxConstraints(minWidth: 96, maxWidth: 155),
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? (isDark
-                              ? const Color(0xFF1E293B)
-                              : Colors.white)
-                          : (isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.black.withValues(alpha: 0.03)),
-                      borderRadius: BorderRadius.circular(14),
+                      color: isActive ? p.raised : p.card,
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isActive
-                            ? const Color(0xFF3B82F6).withValues(alpha: 0.5)
-                            : (isDark
-                                ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.06)),
-                        width: isActive ? 1.5 : 1,
+                        color: isActive ? p.lineStrong : p.line,
+                        width: isActive ? 1.3 : 1,
                       ),
-                      boxShadow: isActive
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
-                          : null,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Status indicator
                         Container(
                           width: 7,
                           height: 7,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: tab.status == TabStatus.loading
-                                ? const Color(0xFFF59E0B)
+                                ? p.warn
                                 : tab.status == TabStatus.synced
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFF3B82F6),
+                                    ? p.ok
+                                    : (isActive ? p.accent : p.fg3),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -86,11 +73,10 @@ class TabStripBar extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: 12,
-                              fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                              color: isActive
-                                  ? (isDark ? Colors.white : Colors.black87)
-                                  : (isDark ? Colors.white60 : Colors.black54),
+                              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                              color: isActive ? p.fg : p.fg3,
                             ),
                           ),
                         ),
@@ -101,7 +87,7 @@ class TabStripBar extends StatelessWidget {
                             child: Icon(
                               Icons.close,
                               size: 14,
-                              color: isDark ? Colors.white38 : Colors.black38,
+                              color: p.fg3,
                             ),
                           ),
                         ],
@@ -115,9 +101,9 @@ class TabStripBar extends StatelessWidget {
           const SizedBox(width: 6),
           IconButton(
             onPressed: () => browser.createTab(),
-            icon: const Icon(Icons.add, size: 20),
+            icon: Icon(Icons.add, size: 20, color: p.fg),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             tooltip: "New Tab",
           ),
           IconButton(
@@ -125,16 +111,32 @@ class TabStripBar extends StatelessWidget {
             icon: Stack(
               alignment: Alignment.center,
               children: [
-                const Icon(Icons.crop_square_rounded, size: 22),
+                Icon(Icons.crop_square_rounded, size: 21, color: p.fg),
                 Text(
                   "${browser.tabs.length}",
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: p.fg,
+                  ),
                 ),
               ],
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             tooltip: "Tabs overview",
+          ),
+          IconButton(
+            onPressed: () => settings.toggleThemeMode(),
+            icon: Icon(
+              p.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              size: 19,
+              color: p.fg,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: p.isDark ? "Plain White Light Mode" : "OLED Dark Mode",
           ),
         ],
       ),

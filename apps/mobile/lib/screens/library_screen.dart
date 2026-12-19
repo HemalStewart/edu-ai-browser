@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/library_provider.dart';
 import '../providers/browser_provider.dart';
-import '../core/constants/app_constants.dart';
 import '../widgets/glass_card.dart';
 
 class LibraryScreen extends StatelessWidget {
@@ -12,40 +13,47 @@ class LibraryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final library = context.watch<LibraryProvider>();
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
     final activeTab = browser.activeTab;
 
     return Scaffold(
+      backgroundColor: p.canvas,
       appBar: AppBar(
         title: const Text("Study Library & Learning Path"),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(color: p.line, height: 1),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Now Browsing Card
             if (activeTab != null && !activeTab.isNewTab) ...[
               GlassCard(
-                borderRadius: 20,
+                borderRadius: 12,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "NOW BROWSING",
                       style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
-                        color: Color(0xFF3B82F6),
+                        letterSpacing: 1.5,
+                        color: p.fg3,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       activeTab.title,
-                      style: const TextStyle(
+                      style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
+                        color: p.fg,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -55,10 +63,7 @@ class LibraryScreen extends StatelessWidget {
                           : "Tap 'Read Page' in AI Tutor to sync context.",
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white60 : Colors.black54,
-                      ),
+                      style: TextStyle(fontSize: 12, color: p.fg2),
                     ),
                   ],
                 ),
@@ -66,50 +71,47 @@ class LibraryScreen extends StatelessWidget {
               const SizedBox(height: 20),
             ],
 
-            // Study Session Toggles
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "STUDY SESSION TOGGLES",
                     style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 2,
-                      color: Color(0xFF8B5CF6),
+                      letterSpacing: 1.5,
+                      color: p.fg3,
                     ),
                   ),
                   const SizedBox(height: 12),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text("Focus Mode",
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    subtitle: const Text("Hide non-essential distractions",
-                        style: TextStyle(fontSize: 12)),
+                    title: Text("Focus Mode",
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.fg)),
+                    subtitle: Text("Hide non-essential distractions",
+                        style: TextStyle(fontSize: 12, color: p.fg3)),
                     value: library.focusMode,
-                    activeTrackColor: const Color(0xFF3B82F6),
                     onChanged: (_) => library.toggleFocusMode(),
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text("Inline Notes",
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    subtitle: const Text("Enable contextual annotations on pages",
-                        style: TextStyle(fontSize: 12)),
+                    title: Text("Inline Notes",
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.fg)),
+                    subtitle: Text("Enable contextual annotations on pages",
+                        style: TextStyle(fontSize: 12, color: p.fg3)),
                     value: library.notesEnabled,
-                    activeTrackColor: const Color(0xFF8B5CF6),
                     onChanged: (_) => library.toggleNotes(),
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text("AI Auto-Sync",
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    subtitle: const Text("Keep AI Tutor updated with current page text",
-                        style: TextStyle(fontSize: 12)),
+                    title: Text("AI Auto-Sync",
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.fg)),
+                    subtitle: Text("Keep AI Tutor updated with current page text",
+                        style: TextStyle(fontSize: 12, color: p.fg3)),
                     value: library.aiSyncEnabled,
-                    activeTrackColor: const Color(0xFF10B981),
                     onChanged: (_) => library.toggleAiSync(),
                   ),
                 ],
@@ -117,30 +119,30 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Path Builder / Curriculum
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         "PATH BUILDER",
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 2,
-                          color: Color(0xFF10B981),
+                          letterSpacing: 1.5,
+                          color: p.fg3,
                         ),
                       ),
                       Text(
                         "${library.learningPath.progress}% Complete",
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF10B981),
+                          fontWeight: FontWeight.w700,
+                          color: p.ok,
                         ),
                       ),
                     ],
@@ -148,35 +150,27 @@ class LibraryScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     library.learningPath.goal,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.fg),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     library.learningPath.timeline,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.white60 : Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 12, color: p.fg3),
                   ),
                   const SizedBox(height: 12),
-                  // Progress bar
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
                       value: library.learningPath.progress / 100.0,
-                      minHeight: 8,
-                      backgroundColor: isDark ? Colors.white12 : Colors.black12,
-                      valueColor:
-                          const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                      minHeight: 7,
+                      backgroundColor: p.raised,
+                      valueColor: AlwaysStoppedAnimation<Color>(p.ok),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     "Today's Study Checklist",
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.fg),
                   ),
                   const SizedBox(height: 8),
                   ...List.generate(library.learningPath.tasks.length, (index) {
@@ -190,13 +184,14 @@ class LibraryScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          decoration:
-                              task.isCompleted ? TextDecoration.lineThrough : null,
+                          color: p.fg,
+                          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
                         ),
                       ),
-                      subtitle: Text(task.detail, style: const TextStyle(fontSize: 11)),
+                      subtitle: Text(task.detail, style: TextStyle(fontSize: 11, color: p.fg3)),
                       value: task.isCompleted,
-                      activeColor: const Color(0xFF10B981),
+                      activeColor: p.accent,
+                      checkColor: p.accentFg,
                       onChanged: (_) => library.toggleTask(index),
                     );
                   }),
@@ -205,19 +200,19 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Academic Integrity & Compliance
             GlassCard(
-              borderRadius: 20,
+              borderRadius: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "ACADEMIC INTEGRITY",
                     style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 2,
-                      color: Color(0xFFF59E0B),
+                      letterSpacing: 1.5,
+                      color: p.warn,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -227,18 +222,17 @@ class LibraryScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
+                                color: p.warn.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 c['status']!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFFF59E0B),
+                                  fontWeight: FontWeight.w700,
+                                  color: p.warn,
                                 ),
                               ),
                             ),
@@ -249,15 +243,11 @@ class LibraryScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     c['title']!,
-                                    style: const TextStyle(
-                                        fontSize: 13, fontWeight: FontWeight.bold),
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.fg),
                                   ),
                                   Text(
                                     c['description']!,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: isDark ? Colors.white60 : Colors.black54,
-                                    ),
+                                    style: TextStyle(fontSize: 11, color: p.fg3),
                                   ),
                                 ],
                               ),

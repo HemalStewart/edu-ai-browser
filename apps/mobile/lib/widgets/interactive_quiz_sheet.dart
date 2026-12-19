@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 
 class QuizQuestion {
@@ -32,12 +33,9 @@ class InteractiveQuizSheet extends StatefulWidget {
     for (var line in lines) {
       final trimmed = line.trim();
 
-      // Check question match: "1. What is..." or "### Question 1: ..."
       final qMatch = RegExp(r'^(?:(?:\d+\.|\#\#\# Question \d+:?))\s*(.*)', caseSensitive: false)
           .firstMatch(trimmed);
-      // Check option match: "a) ...", "A. ...", "- [ ] A) ..."
       final optMatch = RegExp(r'^(?:[-*]\s*)?[a-dA-D][\)\.]\s*(.*)').firstMatch(trimmed);
-      // Check answer match: "Answer: A" or "**Answer:** B"
       final ansMatch = RegExp(r'^(?:\*\*)?Answer:?(?:\*\*)?\s*([a-dA-D])', caseSensitive: false)
           .firstMatch(trimmed);
 
@@ -77,7 +75,7 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
     final total = widget.questions.length;
 
     int score = 0;
@@ -98,18 +96,18 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
       height: MediaQuery.of(context).size.height * 0.85,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.pane,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: p.line)),
       ),
       child: Column(
         children: [
-          // Drag handle
           Center(
             child: Container(
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: p.lineStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -120,13 +118,15 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
             children: [
               Text(
                 "Interactive Quiz ($total Questions)",
-                style: const TextStyle(
+                style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
+                  color: p.fg,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close),
+                icon: Icon(Icons.close, color: p.fg3),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -136,24 +136,24 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                color: p.ok.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: p.ok.withValues(alpha: 0.45)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.emoji_events, color: Color(0xFF10B981), size: 28),
+                  Icon(Icons.emoji_events, color: p.ok, size: 28),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         "Quiz Completed!",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: p.fg),
                       ),
                       Text(
                         "Your Score: $score / $total (${((score / total) * 100).round()}%)",
-                        style: const TextStyle(fontSize: 12),
+                        style: TextStyle(fontSize: 12, color: p.fg2),
                       ),
                     ],
                   ),
@@ -165,21 +165,23 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
           Expanded(
             child: ListView.separated(
               itemCount: total,
-              separatorBuilder: (context, index) => const SizedBox(height: 16),
+              separatorBuilder: (context, index) => const SizedBox(height: 14),
               itemBuilder: (context, qIndex) {
                 final q = widget.questions[qIndex];
                 final selected = _selectedOptions[qIndex];
 
                 return GlassCard(
-                  borderRadius: 18,
+                  borderRadius: 12,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         "${qIndex + 1}. ${q.question}",
-                        style: const TextStyle(
+                        style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
+                          color: p.fg,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -192,9 +194,9 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
                           final isCorrect = q.answer.isNotEmpty &&
                               option.toUpperCase().contains(q.answer);
                           if (isCorrect) {
-                            optionColor = const Color(0xFF10B981).withValues(alpha: 0.2);
+                            optionColor = p.ok.withValues(alpha: 0.16);
                           } else if (isSelected) {
-                            optionColor = const Color(0xFFEF4444).withValues(alpha: 0.2);
+                            optionColor = p.danger.withValues(alpha: 0.16);
                           }
                         }
 
@@ -206,21 +208,15 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
                                     _selectedOptions[qIndex] = optIndex;
                                   });
                                 },
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(8),
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
-                              color: optionColor ??
-                                  (isSelected
-                                      ? const Color(0xFF3B82F6).withValues(alpha: 0.15)
-                                      : Colors.transparent),
-                              borderRadius: BorderRadius.circular(12),
+                              color: optionColor ?? (isSelected ? p.raised : Colors.transparent),
+                              borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: isSelected
-                                    ? const Color(0xFF3B82F6)
-                                    : (isDark ? Colors.white12 : Colors.black12),
+                                color: isSelected ? p.accent : p.line,
                               ),
                             ),
                             child: Row(
@@ -230,19 +226,17 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
                                       ? Icons.radio_button_checked
                                       : Icons.radio_button_off,
                                   size: 18,
-                                  color: isSelected
-                                      ? const Color(0xFF3B82F6)
-                                      : (isDark ? Colors.white38 : Colors.black38),
+                                  color: isSelected ? p.accent : p.fg3,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     option,
                                     style: TextStyle(
+                                      fontFamily: AppTheme.fontFamily,
                                       fontSize: 13,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.normal,
+                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                                      color: p.fg,
                                     ),
                                   ),
                                 ),
@@ -268,16 +262,15 @@ class _InteractiveQuizSheetState extends State<InteractiveQuizSheet> {
                 });
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6),
-                foregroundColor: Colors.white,
+                backgroundColor: p.accent,
+                foregroundColor: p.accentFg,
+                elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               child: Text(
                 _submitted ? "Retake Quiz" : "Submit Answers",
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               ),
             ),
           ),

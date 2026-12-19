@@ -61,11 +61,48 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
+  fonts:
+    - family: Swiss721
+      fonts:
+        - asset: assets/fonts/Swiss721BT-Thin.otf
+          weight: 100
+        - asset: assets/fonts/Swiss721BT-ThinItalic.otf
+          weight: 100
+          style: italic
+        - asset: assets/fonts/Swiss721BT-Light.otf
+          weight: 300
+        - asset: assets/fonts/Swiss721BT-LightItalic.otf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/Swiss721-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Swiss721BT-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Swiss721BT-MediumItalic.otf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Swiss721Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Swiss721BT-BoldItalic.otf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/Swiss721HeavyBT.ttf
+          weight: 800
+        - asset: assets/fonts/Swiss721HeavyItalicBT.ttf
+          weight: 800
+          style: italic
+        - asset: assets/fonts/Swiss721BT-Black.otf
+          weight: 900
+        - asset: assets/fonts/Swiss721BT-BlackItalic.otf
+          weight: 900
+          style: italic
+    - family: Swiss721Condensed
+      fonts:
+        - asset: assets/fonts/Swis721BT-Condensed2.otf
+          weight: 400
+        - asset: assets/fonts/Swiss721BT-BoldCondensed.otf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

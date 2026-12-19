@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_theme.dart';
 import '../providers/browser_provider.dart';
 import '../providers/tutor_provider.dart';
 import '../providers/settings_provider.dart';
@@ -22,35 +23,45 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
   @override
   Widget build(BuildContext context) {
     final browser = context.watch<BrowserProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = AppTheme.of(context);
 
     return Scaffold(
+      backgroundColor: p.canvas,
       appBar: AppBar(
+        backgroundColor: p.pane,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(color: p.line, height: 1),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               "READER MODE",
               style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
                 fontSize: 10,
-                letterSpacing: 2,
+                letterSpacing: 1.5,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF3B82F6),
+                color: p.fg3,
               ),
             ),
             Text(
-              browser.readerTitle.isNotEmpty
-                  ? browser.readerTitle
-                  : "Reader View",
+              browser.readerTitle.isNotEmpty ? browser.readerTitle : "Reader View",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: p.fg,
+              ),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.format_size, size: 20),
+            icon: Icon(Icons.format_size, size: 20, color: p.fg),
             tooltip: "Adjust text size",
             onPressed: () {
               setState(() {
@@ -59,25 +70,25 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.sync, size: 20),
+            icon: Icon(Icons.sync, size: 20, color: p.fg),
             tooltip: "Resync page text",
             onPressed: () => browser.toggleReaderMode(),
           ),
           IconButton(
-            icon: const Icon(Icons.close, size: 20),
+            icon: Icon(Icons.close, size: 20, color: p.fg),
             tooltip: "Close Reader Mode",
             onPressed: () => browser.toggleReaderMode(),
           ),
         ],
       ),
       body: browser.readerLoading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text("Extracting clean article content..."),
+                  CircularProgressIndicator(color: p.accent),
+                  const SizedBox(height: 16),
+                  Text("Extracting clean article content...", style: TextStyle(color: p.fg2)),
                 ],
               ),
             )
@@ -88,27 +99,26 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Highlights Bar if any
                       if (browser.readerHighlights.isNotEmpty) ...[
                         GlassCard(
                           padding: const EdgeInsets.all(14),
-                          borderRadius: 16,
-                          backgroundColor: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                          borderRadius: 12,
+                          backgroundColor: p.raised,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Row(
+                              Row(
                                 children: [
-                                  Icon(Icons.auto_awesome,
-                                      color: Color(0xFF3B82F6), size: 16),
-                                  SizedBox(width: 6),
+                                  Icon(Icons.auto_awesome, color: p.fg, size: 16),
+                                  const SizedBox(width: 6),
                                   Text(
                                     "KEY HIGHLIGHTS",
                                     style: TextStyle(
+                                      fontFamily: AppTheme.fontFamily,
                                       fontSize: 11,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                       letterSpacing: 1,
-                                      color: Color(0xFF3B82F6),
+                                      color: p.fg,
                                     ),
                                   ),
                                 ],
@@ -119,19 +129,11 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                                     child: Row(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text("• ",
-                                            style: TextStyle(
-                                                fontWeight: FontWeight.bold)),
+                                        Text("• ", style: TextStyle(fontWeight: FontWeight.w700, color: p.fg)),
                                         Expanded(
                                           child: Text(
                                             h,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              height: 1.3,
-                                              color: isDark
-                                                  ? Colors.white70
-                                                  : Colors.black87,
-                                            ),
+                                            style: TextStyle(fontSize: 12, height: 1.35, color: p.fg2),
                                           ),
                                         ),
                                       ],
@@ -143,7 +145,6 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                         const SizedBox(height: 16),
                       ],
 
-                      // Selectable Reader Content
                       SelectableRegion(
                         focusNode: FocusNode(),
                         selectionControls: materialTextSelectionControls,
@@ -161,23 +162,30 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                             Theme.of(context),
                           ).copyWith(
                             p: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: _fontSize,
                               height: 1.6,
-                              color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF1E293B),
+                              color: p.fg,
                             ),
                             h1: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: _fontSize + 8,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w700,
+                              color: p.fg,
                               height: 1.3,
                             ),
                             h2: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: _fontSize + 5,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w700,
+                              color: p.fg,
                               height: 1.3,
                             ),
                             h3: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: _fontSize + 2,
                               fontWeight: FontWeight.w600,
+                              color: p.fg,
                               height: 1.3,
                             ),
                           ),
@@ -187,7 +195,6 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                   ),
                 ),
 
-                // Floating Action if text is selected
                 if (_selectedText.isNotEmpty)
                   Positioned(
                     bottom: 24,
@@ -195,8 +202,9 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                     right: 20,
                     child: GlassCard(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      borderRadius: 20,
-                      backgroundColor: const Color(0xFF1E293B).withValues(alpha: 0.95),
+                      borderRadius: 12,
+                      backgroundColor: p.raised,
+                      border: Border.all(color: p.lineStrong),
                       child: Row(
                         children: [
                           Expanded(
@@ -204,12 +212,13 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
+                                Text(
                                   "SELECTED PASSAGE",
                                   style: TextStyle(
+                                    fontFamily: AppTheme.fontFamily,
                                     fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF3B82F6),
+                                    fontWeight: FontWeight.w700,
+                                    color: p.fg3,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -217,7 +226,7 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                                   '"$_selectedText"',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                                  style: TextStyle(fontSize: 12, color: p.fg),
                                 ),
                               ],
                             ),
@@ -243,11 +252,12 @@ class _ReaderModeScreenState extends State<ReaderModeScreen> {
                             icon: const Icon(Icons.school, size: 16),
                             label: const Text("Explain This"),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF3B82F6),
-                              foregroundColor: Colors.white,
+                              backgroundColor: p.accent,
+                              foregroundColor: p.accentFg,
+                              elevation: 0,
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                           ),

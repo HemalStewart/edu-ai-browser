@@ -70,4 +70,11 @@ class SettingsProvider with ChangeNotifier {
     notifyListeners();
     await _storageService.saveSettings(_settings);
   }
+
+  Future<void> toggleThemeMode() async {
+    _settings.themeMode =
+        _settings.themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    notifyListeners();
+    await _storageService.saveSettings(_settings);
+  }
 }
